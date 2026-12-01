@@ -98,9 +98,10 @@ def main():
     if not feature_columns:
         raise ValueError("mzansi_customers.csv must contain numeric customer features.")
 
-    features = numeric_data[feature_columns].dropna()
+    features = numeric_data[feature_columns]
     if features.shape[0] < 3:
-        raise ValueError("At least three complete customer rows are required.")
+        raise ValueError("At least three customer rows are required.")
+    features = features.fillna(features.median())
     X_scaled = StandardScaler().fit_transform(features)
     segmenter = MzansiSegmenter(X_scaled)
 
@@ -112,7 +113,8 @@ def main():
 
     segmenter.build_hierarchical_tree()
     labels = segmenter.slice_dendrogram(n_clusters=segmenter.optimal_k)
-    print(f"Hierarchical cluster assignments: {labels.tolist()}")
+    cluster_sizes = pd.Series(labels).value_counts().sort_index().to_dict()
+    print(f"Hierarchical cluster sizes: {cluster_sizes}")
 
 
 if __name__ == "__main__":
